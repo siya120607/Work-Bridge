@@ -77,105 +77,78 @@ Built for the **Scaler × Wispr Flow Hackathon**.
 
 ---
 
-## Local Development Setup
+## Running with Docker (Judge Evaluation Guide)
+
+WorkBridge starts out of the box with **zero external API keys** and **no `.env` configuration required**. SQLite initializes automatically on startup and persists inside a Docker volume (`workbridge_data`).
+
+1. **Install Docker Desktop** (Windows, macOS, or Linux) and make sure Docker is running.
+2. **Clone the repository:**
+   ```bash
+   git clone https://github.com/siya120607/Work-Bridge.git
+   ```
+3. **Open the project folder:**
+   ```bash
+   cd Work-Bridge
+   ```
+4. **Build and start the application:**
+   ```bash
+   docker compose up --build -d
+   ```
+5. **Open WorkBridge in your browser:**
+   **[http://localhost:3000](http://localhost:3000)**
+6. **Stop the application:**
+   ```bash
+   docker compose down
+   ```
+   *(Your database records stay preserved in the `workbridge_data` volume. Run `docker compose down -v` only if you want to wipe stored data and start fresh.)*
+
+### Prerequisites & Notes
+- **Port 3000**: Ensure no other local service is already using port `3000`.
+- **Voice Recognition (`Web Speech API`)**: Browser microphone speech recognition (`en-IN`, `hi-IN`, `kn-IN`) works best in Chrome or Edge on `http://localhost:3000` after granting microphone permission. If unavailable in another browser, type directly or use **Wispr Flow** dictation into the editable transcript box.
+- **Zero-Key Extraction**: When `GEMINI_API_KEY` is left unset, WorkBridge automatically uses its built-in English/Hindi/Kannada rule-based extractor.
+- **Demo OTP Verification**: Account sign-up uses a prototype Demo OTP provider that displays the 6-digit code directly on screen so judges can verify accounts without a paid SMS service.
+
+---
+
+## Local Development Setup (Without Docker)
 
 ### Prerequisites
-- Node.js `>= 20` (tested on Node `22.x`)
+- Node.js `>= 22`
 - npm `>= 10`
 
 ### Installation & Running Locally
 
-1. **Clone the repository**
+1. **Clone the repository and open the folder:**
    ```bash
-   git clone <your-github-repo-url>
-   cd WorkBridge_
+   git clone https://github.com/siya120607/Work-Bridge.git
+   cd Work-Bridge
    ```
 
-2. **Install dependencies**
+2. **Install dependencies:**
    ```bash
    npm install
    ```
 
-3. **Configure environment (optional)**
-   ```bash
-   cp .env.example .env
-   ```
-   The app starts and runs completely without setting `GEMINI_API_KEY`. If you want AI-enhanced extraction in addition to the built-in English/Hindi/Kannada parser, add your key in `.env`.
+3. **Configure environment (optional):**
+   No `.env` file is required to run locally. Optionally copy `.env.example` to `.env` if you want to set `GEMINI_API_KEY` or change `PORT`.
 
-4. **Start the development server**
+4. **Start the development server:**
    ```bash
    npm run dev
    ```
-   Open [http://localhost:3000](http://localhost:3000).
+   Open **[http://localhost:3000](http://localhost:3000)**.
 
-5. **Production build & run**
+5. **Production build & run:**
    ```bash
    npm run build
-   npm start
+   NODE_ENV=production node --experimental-strip-types server.ts
    ```
-
----
-
-## Docker Setup (Hackathon Judge Quick Start)
-
-WorkBridge requires **no external API keys** and **no `.env` file**. SQLite initializes automatically and persists inside the `workbridge_data` Docker volume.
-
-### Option 1: Fastest Start — Pull Pre-Built Image (Recommended for Judges)
-
-Start directly from the published Docker Hub image without waiting for a local build:
-
-```bash
-docker compose up -d
-```
-
-Or run the published Docker Hub image standalone without cloning the repository:
-
-```bash
-docker run -d \
-  --name workbridge-app \
-  -p 3000:3000 \
-  -v workbridge_data:/app/data \
-  yourdockerhubusername/workbridge:latest
-```
-
-Open **[http://localhost:3000](http://localhost:3000)**.
-
-### Option 2: Build from Source (GitHub Clone)
-
-If you want to build the optimized multi-stage Alpine image locally from source:
-
-```bash
-docker compose up --build -d
-```
-
-Open **[http://localhost:3000](http://localhost:3000)**.
-
-To stop and keep database data intact:
-```bash
-docker compose down
-```
-
-### Publishing the Image to Docker Hub (Maintainers)
-
-1. Log in to Docker Hub:
-   ```bash
-   docker login
-   ```
-2. Build and push a multi-architecture image (`amd64` + `arm64` for both Linux/Windows and Apple Silicon):
-   ```bash
-   docker buildx build \
-     --platform linux/amd64,linux/arm64 \
-     -t <your-dockerhub-username>/workbridge:latest \
-     --push .
-   ```
-   *(For single-platform publish via Compose: `WORKBRIDGE_IMAGE=<your-dockerhub-username>/workbridge:latest docker compose build && WORKBRIDGE_IMAGE=<your-dockerhub-username>/workbridge:latest docker compose push`)*
-3. Replace `yourdockerhubusername` in `docker-compose.yml` with `<your-dockerhub-username>` before pushing to GitHub so `docker compose up` pulls your pre-built image automatically.
 
 ---
 
 ## Database Setup
 
-No external database server is required. On first boot, `server/db.ts` automatically creates `./data/workbridge.db` (or `DATABASE_PATH`) with all tables (`users`, `otp_codes`, `sessions`, `jobs`, `applications`, `notifications`), foreign key constraints, and unique constraints.
+No external database server is required. On first boot, `server/db.ts` automatically creates `./data/workbridge.db` (or `DATABASE_PATH`) and initializes all tables (`users`, `otp_codes`, `sessions`, `jobs`, `applications`, `notifications`) with foreign key constraints, WAL mode, and unique constraints.
 
 ---
 
@@ -187,19 +160,8 @@ No external database server is required. On first boot, `server/db.ts` automatic
 | `DATABASE_PATH` | `./data/workbridge.db` | SQLite database file path |
 | `GEMINI_API_KEY` | *(empty)* | Optional server-side Gemini API key for extraction |
 | `APP_URL` | `http://localhost:3000` | Public application URL |
-| `SESSION_SECRET` | *(random)* | Optional HMAC secret for session integrity |
+| `SESSION_SECRET` | *(empty)* | Optional session secret (app stores cryptographic random session tokens in SQLite) |
 
 ---
-
-## GitHub Setup
-
-```bash
-git init
-git add .
-git commit -m "Initial commit: WorkBridge voice-first labour marketplace"
-git branch -M main
-git remote add origin https://github.com/<your-username>/WorkBridge_.git
-git push -u origin main
-```
 
 Note: `.gitignore` excludes `node_modules/`, `dist/`, `.env*` (except `.env.example`), and `data/*.db` so no secrets or local database files are committed.

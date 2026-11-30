@@ -1,9 +1,5 @@
 services:
   workbridge:
-    # Pre-built Docker Hub image for fast judge evaluation (set WORKBRIDGE_IMAGE or replace username after publishing)
-    image: ${WORKBRIDGE_IMAGE:-yourdockerhubusername/workbridge:latest}
-    pull_policy: missing
-    # Source build configuration retained for GitHub / local rebuilds (`docker compose up --build`)
     build:
       context: .
       dockerfile: Dockerfile
