@@ -1,0 +1,24 @@
+services:
+  workbridge:
+    # Pre-built Docker Hub image for fast judge evaluation (set WORKBRIDGE_IMAGE or replace username after publishing)
+    image: ${WORKBRIDGE_IMAGE:-yourdockerhubusername/workbridge:latest}
+    pull_policy: missing
+    # Source build configuration retained for GitHub / local rebuilds (`docker compose up --build`)
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: workbridge-app
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DATABASE_PATH=/app/data/workbridge.db
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - SESSION_SECRET=${SESSION_SECRET:-}
+    volumes:
+      - workbridge_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  workbridge_data:

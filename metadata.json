@@ -1,0 +1,6 @@
+{
+  "name": "WorkBridge — Voice-First Labour Marketplace",
+  "description": "Speak. Connect. Work. Voice-first daily-wage labour marketplace for India in English, Hindi, and Kannada.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
